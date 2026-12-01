@@ -1,7 +1,7 @@
 import binascii
 import hashlib
 from . import Request, Response
-from .microdot import MUTED_SOCKET_ERRORS, print_exception
+from .microdot.microdot import MUTED_SOCKET_ERRORS, print_exception
 from .helpers import wraps
 
 
