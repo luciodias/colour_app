@@ -1,5 +1,41 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+const SPECTRUM_STOPS = [
+    { position: 0, color: [0x4b, 0x00, 0x82] },
+    { position: 15, color: [0x00, 0x00, 0xff] },
+    { position: 30, color: [0x00, 0xff, 0xff] },
+    { position: 45, color: [0x00, 0xff, 0x00] },
+    { position: 65, color: [0xff, 0xff, 0x00] },
+    { position: 80, color: [0xff, 0x7f, 0x00] },
+    { position: 100, color: [0xff, 0x00, 0x00] },
+];
+
+const CHANNEL_WAVELENGTHS = {
+    F1: 415,
+    F2: 445,
+    F3: 480,
+    F4: 515,
+    F5: 555,
+    F6: 590,
+    F7: 630,
+    F8: 680,
+};
+
+function spectrumColor(wavelength) {
+    const percent = Math.min(100, Math.max(0, ((wavelength - 380) / (750 - 380)) * 100));
+    for (let i = 0; i < SPECTRUM_STOPS.length - 1; i += 1) {
+        const start = SPECTRUM_STOPS[i];
+        const end = SPECTRUM_STOPS[i + 1];
+        if (percent <= end.position) {
+            const ratio = (percent - start.position) / (end.position - start.position);
+            const mix = (index) =>
+                Math.round(start.color[index] + (end.color[index] - start.color[index]) * ratio);
+            return `rgb(${mix(0)}, ${mix(1)}, ${mix(2)})`;
+        }
+    }
+    return 'rgb(255, 0, 0)';
+}
+
 function clearDrawing(svg) {
     svg.querySelectorAll('[data-drawing]').forEach((node) => node.remove());
 }
@@ -74,7 +110,8 @@ export function renderSpectrum(svg, channels) {
         const barHeight = (value / max) * plotHeight;
         const x = margin.left + index * (barWidth + barGap);
         const label = labels[index];
-        const bar = element('rect', {
+        const wavelength = CHANNEL_WAVELENGTHS[label];
+        const attributes = {
             x,
             y: baseY - barHeight,
             width: barWidth,
@@ -82,7 +119,11 @@ export function renderSpectrum(svg, channels) {
             rx: 4,
             class: label === 'Clear' ? 'bar clear' : label === 'NIR' ? 'bar nir' : 'bar',
             'data-drawing': 'bar',
-        });
+        };
+        if (wavelength) {
+            attributes.style = `fill: ${spectrumColor(wavelength)}`;
+        }
+        const bar = element('rect', attributes);
         svg.appendChild(bar);
         text(svg, x + barWidth / 2, height - 22, label, {
             'text-anchor': 'middle',
