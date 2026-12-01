@@ -1,4 +1,5 @@
 const CACHE_NAME = 'colour-app-v2';
+const VERSION = '2.0.3'
 const ASSETS = [
     '/',
     '/dashboard',

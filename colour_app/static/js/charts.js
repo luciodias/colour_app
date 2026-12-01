@@ -10,30 +10,26 @@ const SPECTRUM_STOPS = [
     { position: 100, color: [0xff, 0x00, 0x00] },
 ];
 
-const CHANNEL_WAVELENGTHS = {
-    F1: 415,
-    F2: 445,
-    F3: 480,
-    F4: 515,
-    F5: 555,
-    F6: 590,
-    F7: 630,
-    F8: 680,
-};
-
-function spectrumColor(wavelength) {
-    const percent = Math.min(100, Math.max(0, ((wavelength - 380) / (750 - 380)) * 100));
-    for (let i = 0; i < SPECTRUM_STOPS.length - 1; i += 1) {
-        const start = SPECTRUM_STOPS[i];
-        const end = SPECTRUM_STOPS[i + 1];
-        if (percent <= end.position) {
-            const ratio = (percent - start.position) / (end.position - start.position);
-            const mix = (index) =>
-                Math.round(start.color[index] + (end.color[index] - start.color[index]) * ratio);
-            return `rgb(${mix(0)}, ${mix(1)}, ${mix(2)})`;
-        }
+function spectrumGradient(svg, startX, endX) {
+    const defs = element('defs', { 'data-drawing': 'defs' });
+    const gradient = element('linearGradient', {
+        id: 'spectrum-gradient',
+        gradientUnits: 'userSpaceOnUse',
+        x1: startX,
+        y1: 0,
+        x2: endX,
+        y2: 0,
+    });
+    for (const { position, color } of SPECTRUM_STOPS) {
+        gradient.appendChild(
+            element('stop', {
+                offset: `${position}%`,
+                'stop-color': `rgb(${color[0]}, ${color[1]}, ${color[2]})`,
+            }),
+        );
     }
-    return 'rgb(255, 0, 0)';
+    defs.appendChild(gradient);
+    svg.appendChild(defs);
 }
 
 function clearDrawing(svg) {
@@ -68,7 +64,7 @@ export function renderSpectrum(svg, channels) {
     }
     clearDrawing(svg);
 
-    const labels = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'Clear', 'NIR'];
+    const labels = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'NIR'];
     const values = labels.map((label) => {
         const channel = channels?.[label];
         return Number.isFinite(Number(channel)) ? Math.max(0, Number(channel)) : 0;
@@ -106,22 +102,25 @@ export function renderSpectrum(svg, channels) {
         });
     }
 
+    const firstBarX = margin.left;
+    const lastFBarX = margin.left + 7 * (barWidth + barGap) + barWidth;
+    spectrumGradient(svg, firstBarX, lastFBarX);
+
     values.forEach((value, index) => {
         const barHeight = (value / max) * plotHeight;
         const x = margin.left + index * (barWidth + barGap);
         const label = labels[index];
-        const wavelength = CHANNEL_WAVELENGTHS[label];
         const attributes = {
             x,
             y: baseY - barHeight,
             width: barWidth,
             height: Math.max(1, barHeight),
             rx: 4,
-            class: label === 'Clear' ? 'bar clear' : label === 'NIR' ? 'bar nir' : 'bar',
+            class: label === 'NIR' ? 'bar nir' : 'bar',
             'data-drawing': 'bar',
         };
-        if (wavelength) {
-            attributes.style = `fill: ${spectrumColor(wavelength)}`;
+        if (label !== 'NIR') {
+            attributes.style = 'fill: url(#spectrum-gradient); opacity: 1';
         }
         const bar = element('rect', attributes);
         svg.appendChild(bar);

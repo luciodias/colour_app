@@ -1,5 +1,6 @@
 # from microdot.utemplate import Template
 import asyncio
+import gc
 import json
 import os
 import ssl
@@ -71,6 +72,7 @@ config: dict = load_config()
 # ROTAS
 @app.route("/")
 async def index(request) -> str:
+    gc.collect()
     return Template("index.html").render(title="Colour App", page="home", active="home")
 
 
@@ -95,6 +97,7 @@ async def pwa_service_worker(request) -> Response:
 # Static route
 @app.route("/static/<path:path>")
 def static(request, path):
+    gc.collect()
     try:
         if ".." in path:
             # directory traversal is not allowed
@@ -151,6 +154,7 @@ async def ws(request, ws):
 
 @app.route("/dashboard")
 async def dashboard(request) -> str:
+    gc.collect()
     return Template("dashboard.html").render(title="Dashboard IoT", page="dashboard", active="dashboard")
 
 
@@ -171,6 +175,7 @@ async def config_page(request) -> Any:
             return Response(str(e), 400)
 
     # GET
+    gc.collect()
     return Template("config.html").render(title="Configurações", page="config", active="config")
 
 
