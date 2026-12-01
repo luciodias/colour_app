@@ -107,7 +107,7 @@ export async function initDashboard() {
             if (state === 'connected') {
                 setStatus('connected', 'Ligado');
             } else if (state === 'connecting') {
-                setStatus('connecting', 'A ligar…');
+                setStatus('connecting', 'Ligando…');
             } else {
                 setStatus('offline', 'Sem ligação');
             }
