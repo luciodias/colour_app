@@ -4,7 +4,6 @@ import json
 import os
 import ssl
 import sys
-from typing import Any
 
 from libs.microdot import Microdot, Response, send_file
 from libs.microdot.utemplate import Template
@@ -199,7 +198,7 @@ async def main():
     if color_sensor:
         await color_sensor.init()
     ext = "der" if sys.implementation.name == "micropython" else "pem"
-    port = 443 if sys.platform == "esp32" else 4443
+    port = 443 if sys.platform == "esp32" else 14443
     sslctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     print(f"{cwd}certs/cert.{ext}", f"{cwd}certs/key.{ext}")
     sslctx.load_cert_chain(f"{cwd}certs/cert.{ext}", f"{cwd}certs/key.{ext}")
@@ -207,6 +206,7 @@ async def main():
     await sserver
     # server = asyncio.create_task(app.start_server(debug=True, port=80))
     # await server
+
 
 # =========================
 # RUN
